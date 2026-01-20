@@ -15,8 +15,11 @@ Usage:
 
 import json
 import os
+import re
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from flask import Flask, render_template, request, jsonify, redirect, url_for
 
 app = Flask(__name__)
@@ -252,6 +255,216 @@ def file_stats():
             })
     
     return jsonify(stats)
+
+
+def get_all_bookmarks():
+    """Collect all bookmarks from all JSON files with their file and index info."""
+    all_bookmarks = []
+    files = get_json_files()
+    
+    for filename in files:
+        data = load_json_file(filename)
+        if data:
+            items = data.get('items', [])
+            for idx, item in enumerate(items):
+                all_bookmarks.append({
+                    'filename': filename,
+                    'index': idx,
+                    'title': item.get('title', 'Untitled'),
+                    'url': item.get('url', ''),
+                    'tags': item.get('tags', []),
+                    'file_title': data.get('title', filename)
+                })
+    
+    return all_bookmarks
+
+
+def is_ip_based_url(url):
+    """Check if a URL uses an IP address instead of a domain name."""
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+        if not host:
+            return False
+        # Check for IPv4
+        ipv4_pattern = r'^(\d{1,3}\.){3}\d{1,3}$'
+        # Check for IPv6
+        ipv6_pattern = r'^\[?([a-fA-F0-9:]+)\]?$'
+        if re.match(ipv4_pattern, host):
+            return True
+        if re.match(ipv6_pattern, host) or ':' in host:
+            return True
+        # Also check for localhost variations
+        if host in ['localhost', '127.0.0.1', '0.0.0.0']:
+            return True
+        return False
+    except:
+        return False
+
+
+@app.route('/tools')
+def tools():
+    """Tools page - advanced cleaning options."""
+    return render_template('tools.html')
+
+
+@app.route('/api/find-duplicates')
+def find_duplicates():
+    """Find all duplicate bookmarks (same URL) across all files."""
+    all_bookmarks = get_all_bookmarks()
+    
+    # Group by URL
+    url_groups = defaultdict(list)
+    for bm in all_bookmarks:
+        url = bm['url'].strip().lower().rstrip('/')
+        if url:
+            url_groups[url].append(bm)
+    
+    # Filter to only groups with more than 1 bookmark
+    duplicates = []
+    for url, bookmarks in url_groups.items():
+        if len(bookmarks) > 1:
+            duplicates.append({
+                'url': bookmarks[0]['url'],  # Use original URL
+                'count': len(bookmarks),
+                'bookmarks': bookmarks
+            })
+    
+    # Sort by count descending
+    duplicates.sort(key=lambda x: x['count'], reverse=True)
+    
+    return jsonify({
+        'total_duplicate_groups': len(duplicates),
+        'total_duplicate_bookmarks': sum(d['count'] - 1 for d in duplicates),  # Excess copies
+        'duplicates': duplicates
+    })
+
+
+@app.route('/api/find-ip-bookmarks')
+def find_ip_bookmarks():
+    """Find all bookmarks that use IP addresses instead of domain names."""
+    all_bookmarks = get_all_bookmarks()
+    
+    ip_bookmarks = [bm for bm in all_bookmarks if is_ip_based_url(bm['url'])]
+    
+    return jsonify({
+        'count': len(ip_bookmarks),
+        'bookmarks': ip_bookmarks
+    })
+
+
+@app.route('/api/delete-duplicates', methods=['POST'])
+def delete_duplicates():
+    """Delete duplicate bookmarks, keeping one copy of each."""
+    try:
+        # Get current state of duplicates
+        all_bookmarks = get_all_bookmarks()
+        
+        # Group by URL
+        url_groups = defaultdict(list)
+        for bm in all_bookmarks:
+            url = bm['url'].strip().lower().rstrip('/')
+            if url:
+                url_groups[url].append(bm)
+        
+        # Collect indexes to delete (all except the first one in each group)
+        to_delete = defaultdict(list)  # filename -> list of indexes
+        deleted_count = 0
+        
+        for url, bookmarks in url_groups.items():
+            if len(bookmarks) > 1:
+                # Keep the first one, delete the rest
+                for bm in bookmarks[1:]:
+                    to_delete[bm['filename']].append(bm['index'])
+                    deleted_count += 1
+        
+        # Delete from each file (process in reverse order to maintain indexes)
+        for filename, indexes in to_delete.items():
+            data = load_json_file(filename)
+            if data:
+                items = data.get('items', [])
+                # Sort indexes in reverse to delete from end first
+                for idx in sorted(indexes, reverse=True):
+                    if 0 <= idx < len(items):
+                        items.pop(idx)
+                save_json_file(filename, data)
+        
+        return jsonify({
+            'success': True,
+            'deleted_count': deleted_count,
+            'files_modified': len(to_delete)
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/delete-ip-bookmarks', methods=['POST'])
+def delete_ip_bookmarks():
+    """Delete all bookmarks that use IP addresses."""
+    try:
+        all_bookmarks = get_all_bookmarks()
+        
+        # Collect indexes to delete
+        to_delete = defaultdict(list)  # filename -> list of indexes
+        deleted_count = 0
+        
+        for bm in all_bookmarks:
+            if is_ip_based_url(bm['url']):
+                to_delete[bm['filename']].append(bm['index'])
+                deleted_count += 1
+        
+        # Delete from each file (process in reverse order to maintain indexes)
+        for filename, indexes in to_delete.items():
+            data = load_json_file(filename)
+            if data:
+                items = data.get('items', [])
+                # Sort indexes in reverse to delete from end first
+                for idx in sorted(indexes, reverse=True):
+                    if 0 <= idx < len(items):
+                        items.pop(idx)
+                save_json_file(filename, data)
+        
+        return jsonify({
+            'success': True,
+            'deleted_count': deleted_count,
+            'files_modified': len(to_delete)
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/delete-selected-duplicates', methods=['POST'])
+def delete_selected_duplicates():
+    """Delete specific duplicate bookmarks by their file and index."""
+    try:
+        items_to_delete = request.json.get('items', [])
+        
+        # Group by filename
+        to_delete = defaultdict(list)
+        for item in items_to_delete:
+            to_delete[item['filename']].append(item['index'])
+        
+        deleted_count = 0
+        
+        # Delete from each file
+        for filename, indexes in to_delete.items():
+            data = load_json_file(filename)
+            if data:
+                items = data.get('items', [])
+                # Sort indexes in reverse to delete from end first
+                for idx in sorted(indexes, reverse=True):
+                    if 0 <= idx < len(items):
+                        items.pop(idx)
+                        deleted_count += 1
+                save_json_file(filename, data)
+        
+        return jsonify({
+            'success': True,
+            'deleted_count': deleted_count,
+            'files_modified': len(to_delete)
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 
 if __name__ == '__main__':

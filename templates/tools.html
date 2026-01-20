@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧹 Cleanup Tools - Bookmark Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #1f2937;
+            --bg-hover: #374151;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text-primary: #f1f1f1;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+        }
+
+        /* Tool Cards */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .tool-card.duplicates {
+            border-left: 4px solid var(--purple);
+        }
+
+        .tool-card.ip-based {
+            border-left: 4px solid var(--warning);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-icon {
+            font-size: 2rem;
+        }
+
+        .tool-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .tool-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+
+        .tool-stats {
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+
+        .stat-row:not(:last-child) {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .stat-value.warning {
+            color: var(--warning);
+        }
+
+        .stat-value.purple {
+            color: var(--purple);
+        }
+
+        .tool-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+        }
+
+        .btn-purple:hover {
+            background: #7c3aed;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #1a1a2e;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-top: 2rem;
+            overflow: hidden;
+        }
+
+        .results-header {
+            background: var(--bg-secondary);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .results-title {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .results-body {
+            padding: 1.5rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        /* Duplicate Groups */
+        .duplicate-group {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .duplicate-group-header {
+            background: var(--bg-hover);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .duplicate-group-header:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .duplicate-url {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .duplicate-count {
+            background: var(--purple);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-left: 1rem;
+        }
+
+        .duplicate-items {
+            padding: 0.5rem;
+            display: none;
+        }
+
+        .duplicate-items.expanded {
+            display: block;
+        }
+
+        .duplicate-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .duplicate-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .duplicate-item.kept {
+            border-left: 3px solid var(--success);
+        }
+
+        .duplicate-item.to-delete {
+            border-left: 3px solid var(--danger);
+            opacity: 0.7;
+        }
+
+        .item-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .item-file {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .badge-keep {
+            background: var(--success);
+            color: white;
+        }
+
+        .badge-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* IP Bookmark Item */
+        .ip-bookmark-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid var(--warning);
+        }
+
+        .ip-bookmark-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .ip-info {
+            flex: 1;
+        }
+
+        .ip-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .ip-url {
+            font-size: 0.8rem;
+            color: var(--warning);
+            word-break: break-all;
+        }
+
+        .ip-file {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.75rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Selection Bar */
+        .selection-bar {
+            background: var(--bg-secondary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .selection-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .selection-info label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-left">
+                <a href="/" class="back-btn">← Back</a>
+                <h1>🧹 Cleanup Tools</h1>
+            </div>
+        </header>
+
+        <div class="tools-grid">
+            <!-- Duplicate Finder Card -->
+            <div class="tool-card duplicates">
+                <div class="tool-header">
+                    <span class="tool-icon">📋</span>
+                    <span class="tool-title">Find Duplicates</span>
+                </div>
+                <p class="tool-description">
+                    Find bookmarks with the same URL across all your folders. You can delete all copies except one,
+                    or select specific duplicates to remove.
+                </p>
+                <div class="tool-stats" id="duplicate-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Duplicate Groups</span>
+                        <span class="stat-value purple" id="dup-groups">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Extra Copies</span>
+                        <span class="stat-value purple" id="dup-extra">-</span>
+                    </div>
+                </div>
+                <div class="tool-actions">
+                    <button class="btn btn-secondary" id="scan-duplicates-btn">🔍 Scan for Duplicates</button>
+                    <button class="btn btn-purple" id="view-duplicates-btn" disabled>📋 View All</button>
+                </div>
+            </div>
+
+            <!-- IP-Based Finder Card -->
+            <div class="tool-card ip-based">
+                <div class="tool-header">
+                    <span class="tool-icon">🌐</span>
+                    <span class="tool-title">IP Address Bookmarks</span>
+                </div>
+                <p class="tool-description">
+                    Find bookmarks that use IP addresses (like 192.168.1.1) instead of domain names.
+                    These are often local or temporary links that may no longer work.
+                </p>
+                <div class="tool-stats" id="ip-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">IP-Based Bookmarks</span>
+                        <span class="stat-value warning" id="ip-count">-</span>
+                    </div>
+                </div>
+                <div class="tool-actions">
+                    <button class="btn btn-secondary" id="scan-ip-btn">🔍 Scan for IP Bookmarks</button>
+                    <button class="btn btn-warning" id="view-ip-btn" disabled>🌐 View All</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel (Initially Hidden) -->
+        <div class="results-panel" id="results-panel" style="display: none;">
+            <div class="results-header">
+                <span class="results-title" id="results-title">Results</span>
+                <div>
+                    <button class="btn btn-secondary" id="close-results-btn">✕ Close</button>
+                </div>
+            </div>
+            <div class="results-body" id="results-body">
+                <!-- Dynamic content goes here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script>
+        let duplicateData = null;
+        let ipData = null;
+
+        // DOM Elements
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const resultsPanel = document.getElementById('results-panel');
+        const resultsTitle = document.getElementById('results-title');
+        const resultsBody = document.getElementById('results-body');
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Scan for duplicates
+        document.getElementById('scan-duplicates-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('scan-duplicates-btn');
+            btn.disabled = true;
+            btn.textContent = 'Scanning...';
+
+            try {
+                const response = await fetch('/api/find-duplicates');
+                duplicateData = await response.json();
+
+                document.getElementById('dup-groups').textContent = duplicateData.total_duplicate_groups;
+                document.getElementById('dup-extra').textContent = duplicateData.total_duplicate_bookmarks;
+
+                document.getElementById('view-duplicates-btn').disabled = duplicateData.total_duplicate_groups === 0;
+
+                if (duplicateData.total_duplicate_groups > 0) {
+                    showToast(`Found ${duplicateData.total_duplicate_groups} duplicate groups!`);
+                } else {
+                    showToast('No duplicates found! 🎉');
+                }
+            } catch (err) {
+                showToast('Error scanning for duplicates', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 Scan for Duplicates';
+            }
+        });
+
+        // Scan for IP-based bookmarks
+        document.getElementById('scan-ip-btn').addEventListener('click', async () => {
+            const btn = document.getElementById('scan-ip-btn');
+            btn.disabled = true;
+            btn.textContent = 'Scanning...';
+
+            try {
+                const response = await fetch('/api/find-ip-bookmarks');
+                ipData = await response.json();
+
+                document.getElementById('ip-count').textContent = ipData.count;
+
+                document.getElementById('view-ip-btn').disabled = ipData.count === 0;
+
+                if (ipData.count > 0) {
+                    showToast(`Found ${ipData.count} IP-based bookmarks!`);
+                } else {
+                    showToast('No IP-based bookmarks found! 🎉');
+                }
+            } catch (err) {
+                showToast('Error scanning for IP bookmarks', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 Scan for IP Bookmarks';
+            }
+        });
+
+        // View duplicates
+        document.getElementById('view-duplicates-btn').addEventListener('click', () => {
+            if (!duplicateData || duplicateData.total_duplicate_groups === 0) return;
+
+            resultsTitle.innerHTML = `📋 Duplicate Bookmarks (${duplicateData.total_duplicate_groups} groups, ${duplicateData.total_duplicate_bookmarks} extra copies)`;
+
+            let html = `
+                <div class="selection-bar">
+                    <div class="selection-info">
+                        <span><strong id="selected-dup-count">0</strong> selected for deletion</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-purple" id="select-all-extras-btn">Select All Extras</button>
+                        <button class="btn btn-danger" id="delete-selected-dups-btn" disabled>🗑️ Delete Selected</button>
+                    </div>
+                </div>
+            `;
+
+            duplicateData.duplicates.forEach((group, groupIdx) => {
+                html += `
+                    <div class="duplicate-group">
+                        <div class="duplicate-group-header" data-group="${groupIdx}">
+                            <span class="duplicate-url">${escapeHtml(group.url)}</span>
+                            <span class="duplicate-count">${group.count} copies</span>
+                        </div>
+                        <div class="duplicate-items" id="group-${groupIdx}">
+                `;
+
+                group.bookmarks.forEach((bm, idx) => {
+                    const isFirst = idx === 0;
+                    html += `
+                        <div class="duplicate-item ${isFirst ? 'kept' : 'to-delete'}">
+                            <input type="checkbox" class="item-checkbox dup-checkbox" 
+                                   data-filename="${escapeHtml(bm.filename)}" 
+                                   data-index="${bm.index}"
+                                   ${isFirst ? 'disabled' : ''}>
+                            <div class="item-info">
+                                <div class="item-title">${escapeHtml(bm.title)}</div>
+                                <div class="item-file">📁 ${escapeHtml(bm.file_title)}</div>
+                            </div>
+                            <span class="badge ${isFirst ? 'badge-keep' : 'badge-delete'}">${isFirst ? 'KEEP' : 'DELETE'}</span>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsBody.innerHTML = html;
+            resultsPanel.style.display = 'block';
+
+            // Add event listeners
+            setupDuplicateEventListeners();
+        });
+
+        // View IP bookmarks
+        document.getElementById('view-ip-btn').addEventListener('click', () => {
+            if (!ipData || ipData.count === 0) return;
+
+            resultsTitle.innerHTML = `🌐 IP-Based Bookmarks (${ipData.count} found)`;
+
+            let html = `
+                <div class="selection-bar">
+                    <div class="selection-info">
+                        <label>
+                            <input type="checkbox" id="select-all-ip" class="item-checkbox">
+                            Select All
+                        </label>
+                        <span><strong id="selected-ip-count">0</strong> selected</span>
+                    </div>
+                    <div>
+                        <button class="btn btn-danger" id="delete-all-ip-btn">🗑️ Delete All IP Bookmarks</button>
+                        <button class="btn btn-danger" id="delete-selected-ip-btn" disabled>🗑️ Delete Selected</button>
+                    </div>
+                </div>
+            `;
+
+            ipData.bookmarks.forEach(bm => {
+                html += `
+                    <div class="ip-bookmark-item">
+                        <input type="checkbox" class="item-checkbox ip-checkbox" 
+                               data-filename="${escapeHtml(bm.filename)}" 
+                               data-index="${bm.index}">
+                        <div class="ip-info">
+                            <div class="ip-title">${escapeHtml(bm.title)}</div>
+                            <div class="ip-url">${escapeHtml(bm.url)}</div>
+                            <div class="ip-file">📁 ${escapeHtml(bm.file_title)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsBody.innerHTML = html;
+            resultsPanel.style.display = 'block';
+
+            // Add event listeners
+            setupIPEventListeners();
+        });
+
+        // Close results panel
+        document.getElementById('close-results-btn').addEventListener('click', () => {
+            resultsPanel.style.display = 'none';
+            resultsBody.innerHTML = '';
+        });
+
+        // Helper: Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Setup duplicate event listeners
+        function setupDuplicateEventListeners() {
+            // Toggle group expansion
+            document.querySelectorAll('.duplicate-group-header').forEach(header => {
+                header.addEventListener('click', () => {
+                    const groupIdx = header.dataset.group;
+                    const items = document.getElementById(`group-${groupIdx}`);
+                    items.classList.toggle('expanded');
+                });
+            });
+
+            // Update selected count
+            function updateDupSelectedCount() {
+                const checked = document.querySelectorAll('.dup-checkbox:checked').length;
+                document.getElementById('selected-dup-count').textContent = checked;
+                document.getElementById('delete-selected-dups-btn').disabled = checked === 0;
+            }
+
+            // Checkbox change
+            document.querySelectorAll('.dup-checkbox').forEach(cb => {
+                cb.addEventListener('change', updateDupSelectedCount);
+            });
+
+            // Select all extras
+            document.getElementById('select-all-extras-btn').addEventListener('click', () => {
+                document.querySelectorAll('.dup-checkbox:not(:disabled)').forEach(cb => {
+                    cb.checked = true;
+                });
+                updateDupSelectedCount();
+            });
+
+            // Delete selected duplicates
+            document.getElementById('delete-selected-dups-btn').addEventListener('click', async () => {
+                const checked = document.querySelectorAll('.dup-checkbox:checked');
+                if (checked.length === 0) return;
+
+                if (!confirm(`Delete ${checked.length} duplicate bookmarks?`)) return;
+
+                const items = Array.from(checked).map(cb => ({
+                    filename: cb.dataset.filename,
+                    index: parseInt(cb.dataset.index)
+                }));
+
+                try {
+                    const response = await fetch('/api/delete-selected-duplicates', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ items })
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast(`Deleted ${result.deleted_count} duplicates from ${result.files_modified} files!`);
+                        // Re-scan
+                        document.getElementById('scan-duplicates-btn').click();
+                        resultsPanel.style.display = 'none';
+                    } else {
+                        showToast(result.error, 'error');
+                    }
+                } catch (err) {
+                    showToast('Error deleting duplicates', 'error');
+                }
+            });
+        }
+
+        // Setup IP bookmark event listeners
+        function setupIPEventListeners() {
+            // Update selected count
+            function updateIPSelectedCount() {
+                const checked = document.querySelectorAll('.ip-checkbox:checked').length;
+                document.getElementById('selected-ip-count').textContent = checked;
+                document.getElementById('delete-selected-ip-btn').disabled = checked === 0;
+            }
+
+            // Select all
+            document.getElementById('select-all-ip').addEventListener('change', (e) => {
+                document.querySelectorAll('.ip-checkbox').forEach(cb => {
+                    cb.checked = e.target.checked;
+                });
+                updateIPSelectedCount();
+            });
+
+            // Individual checkbox change
+            document.querySelectorAll('.ip-checkbox').forEach(cb => {
+                cb.addEventListener('change', updateIPSelectedCount);
+            });
+
+            // Delete all IP bookmarks
+            document.getElementById('delete-all-ip-btn').addEventListener('click', async () => {
+                if (!ipData || ipData.count === 0) return;
+
+                if (!confirm(`Delete ALL ${ipData.count} IP-based bookmarks? This cannot be undone!`)) return;
+
+                try {
+                    const response = await fetch('/api/delete-ip-bookmarks', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast(`Deleted ${result.deleted_count} IP bookmarks from ${result.files_modified} files!`);
+                        // Re-scan
+                        document.getElementById('scan-ip-btn').click();
+                        resultsPanel.style.display = 'none';
+                    } else {
+                        showToast(result.error, 'error');
+                    }
+                } catch (err) {
+                    showToast('Error deleting IP bookmarks', 'error');
+                }
+            });
+
+            // Delete selected IP bookmarks
+            document.getElementById('delete-selected-ip-btn').addEventListener('click', async () => {
+                const checked = document.querySelectorAll('.ip-checkbox:checked');
+                if (checked.length === 0) return;
+
+                if (!confirm(`Delete ${checked.length} selected IP-based bookmarks?`)) return;
+
+                const items = Array.from(checked).map(cb => ({
+                    filename: cb.dataset.filename,
+                    index: parseInt(cb.dataset.index)
+                }));
+
+                try {
+                    const response = await fetch('/api/delete-selected-duplicates', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ items })
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast(`Deleted ${result.deleted_count} IP bookmarks from ${result.files_modified} files!`);
+                        // Re-scan
+                        document.getElementById('scan-ip-btn').click();
+                        resultsPanel.style.display = 'none';
+                    } else {
+                        showToast(result.error, 'error');
+                    }
+                } catch (err) {
+                    showToast('Error deleting IP bookmarks', 'error');
+                }
+            });
+        }
+
+        // Auto-scan on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('scan-duplicates-btn').click();
+            setTimeout(() => {
+                document.getElementById('scan-ip-btn').click();
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>
