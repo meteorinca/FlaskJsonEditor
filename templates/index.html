@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Bookmark Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #1f2937;
+            --bg-hover: #374151;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text-primary: #f1f1f1;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .path-info {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .path-info code {
+            color: var(--accent);
+            background: var(--bg-card);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .file-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .file-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .file-card:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .file-info h3 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .file-info .filename {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .file-count {
+            background: var(--bg-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .file-count strong {
+            color: var(--accent);
+        }
+
+        .edit-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .edit-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📚 Bookmark Editor</h1>
+            <p class="subtitle">Clean up your bookmarks before uploading to GitHub Pages</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">{{ files|length }}</div>
+                    <div class="stat-label">JSON Files</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">{{ total_bookmarks }}</div>
+                    <div class="stat-label">Total Bookmarks</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="path-info">
+            📁 Reading from: <code>{{ json_folder }}</code>
+        </div>
+
+        {% if files %}
+        <div class="file-grid">
+            {% for file in files %}
+            <div class="file-card">
+                <div class="file-info">
+                    <h3>{{ file.title }}</h3>
+                    <span class="filename">{{ file.name }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span class="file-count"><strong>{{ file.count }}</strong> bookmarks</span>
+                    <a href="/edit/{{ file.name }}" class="edit-btn">Edit</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📭</div>
+            <h2>No JSON Files Found</h2>
+            <p>Add JSON files to the configured folder to get started.</p>
+        </div>
+        {% endif %}
+
+        <footer class="footer">
+            <p>Local-only editor • Changes are saved directly to JSON files</p>
+            <p>Backups are created automatically before each save</p>
+        </footer>
+    </div>
+</body>
+
+</html>

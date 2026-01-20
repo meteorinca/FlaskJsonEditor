@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit: {{ title }} - Bookmark Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #1f2937;
+            --bg-hover: #374151;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text-primary: #f1f1f1;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .back-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            padding-left: 2.5rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            width: 280px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .stats-badge {
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .stats-badge strong {
+            color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Bookmark List */
+        .bookmark-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .bookmark-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+
+        .bookmark-item:hover {
+            border-color: var(--border);
+            background: var(--bg-hover);
+        }
+
+        .bookmark-item.selected {
+            border-color: var(--accent);
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        .bookmark-item.deleted {
+            opacity: 0.3;
+            text-decoration: line-through;
+        }
+
+        .bookmark-checkbox {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .bookmark-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bookmark-header {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .bookmark-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .bookmark-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .bookmark-title a:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .bookmark-domain {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .bookmark-url {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            word-break: break-all;
+            margin-bottom: 0.5rem;
+        }
+
+        .bookmark-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .bookmark-tag {
+            background: var(--bg-secondary);
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .bookmark-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .bookmark-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .action-btn.delete:hover {
+            color: var(--danger);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        /* Select All Bar */
+        .select-all-bar {
+            background: var(--bg-secondary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .select-all-bar label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-left">
+                <a href="/" class="back-btn">← Back</a>
+                <h1>{{ title }}</h1>
+            </div>
+            <div class="header-right">
+                <button id="delete-selected-btn" class="btn btn-danger" disabled>
+                    🗑️ Delete Selected (<span id="selected-count">0</span>)
+                </button>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" class="search-input" placeholder="Search bookmarks...">
+                </div>
+                <span class="stats-badge">
+                    <strong id="visible-count">{{ items|length }}</strong> / {{ items|length }} bookmarks
+                </span>
+            </div>
+        </div>
+
+        <div class="select-all-bar">
+            <label>
+                <input type="checkbox" id="select-all-checkbox" class="bookmark-checkbox">
+                Select all visible
+            </label>
+        </div>
+
+        {% if items %}
+        <div class="bookmark-list" id="bookmark-list">
+            {% for item in items %}
+            <div class="bookmark-item" data-index="{{ item._index }}" data-title="{{ item.title|lower }}"
+                data-url="{{ item.url|lower }}" data-tags="{{ item.tags|join(' ')|lower if item.tags else '' }}">
+                <input type="checkbox" class="bookmark-checkbox item-checkbox">
+                <div class="bookmark-content">
+                    <div class="bookmark-header">
+                        <span class="bookmark-title">
+                            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title or 'Untitled' }}</a>
+                        </span>
+                    </div>
+                    <div class="bookmark-url">{{ item.url }}</div>
+                    <div class="bookmark-meta">
+                        {% if item.tags %}
+                        {% for tag in item.tags %}
+                        <span class="bookmark-tag">{{ tag }}</span>
+                        {% endfor %}
+                        {% endif %}
+                        {% if item.created_at %}
+                        <span class="bookmark-date">{{ item.created_at[:10] }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="bookmark-actions">
+                    <button class="action-btn delete" title="Delete this bookmark"
+                        data-index="{{ item._index }}">🗑️</button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h2>No bookmarks in this file</h2>
+        </div>
+        {% endif %}
+    </div>
+
+    <div id="toast" class="toast">
+        <span id="toast-message">Message</span>
+    </div>
+
+    <script>
+        const filename = "{{ filename }}";
+        let selectedIndexes = new Set();
+
+        // DOM Elements
+        const searchInput = document.getElementById('search-input');
+        const bookmarkList = document.getElementById('bookmark-list');
+        const deleteSelectedBtn = document.getElementById('delete-selected-btn');
+        const selectedCountEl = document.getElementById('selected-count');
+        const visibleCountEl = document.getElementById('visible-count');
+        const selectAllCheckbox = document.getElementById('select-all-checkbox');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update selected count
+        function updateSelectedCount() {
+            selectedCountEl.textContent = selectedIndexes.size;
+            deleteSelectedBtn.disabled = selectedIndexes.size === 0;
+        }
+
+        // Update visible count
+        function updateVisibleCount() {
+            const visible = document.querySelectorAll('.bookmark-item:not(.hidden)').length;
+            visibleCountEl.textContent = visible;
+        }
+
+        // Search functionality
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('.bookmark-item').forEach(item => {
+                const title = item.dataset.title || '';
+                const url = item.dataset.url || '';
+                const tags = item.dataset.tags || '';
+                const matches = title.includes(query) || url.includes(query) || tags.includes(query);
+                item.classList.toggle('hidden', !matches);
+            });
+            updateVisibleCount();
+        });
+
+        // Checkbox handling
+        bookmarkList.addEventListener('change', (e) => {
+            if (e.target.classList.contains('item-checkbox')) {
+                const item = e.target.closest('.bookmark-item');
+                const index = parseInt(item.dataset.index);
+
+                if (e.target.checked) {
+                    selectedIndexes.add(index);
+                    item.classList.add('selected');
+                } else {
+                    selectedIndexes.delete(index);
+                    item.classList.remove('selected');
+                }
+                updateSelectedCount();
+            }
+        });
+
+        // Select all
+        selectAllCheckbox.addEventListener('change', (e) => {
+            const visibleItems = document.querySelectorAll('.bookmark-item:not(.hidden)');
+            visibleItems.forEach(item => {
+                const checkbox = item.querySelector('.item-checkbox');
+                const index = parseInt(item.dataset.index);
+
+                checkbox.checked = e.target.checked;
+                if (e.target.checked) {
+                    selectedIndexes.add(index);
+                    item.classList.add('selected');
+                } else {
+                    selectedIndexes.delete(index);
+                    item.classList.remove('selected');
+                }
+            });
+            updateSelectedCount();
+        });
+
+        // Single delete
+        bookmarkList.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('delete')) {
+                const index = parseInt(e.target.dataset.index);
+
+                try {
+                    const response = await fetch(`/api/delete-bookmark/${filename}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ index })
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        const item = document.querySelector(`.bookmark-item[data-index="${index}"]`);
+                        item.remove();
+                        showToast(`Deleted: ${result.deleted}`);
+                        updateVisibleCount();
+                    } else {
+                        showToast(result.error, 'error');
+                    }
+                } catch (err) {
+                    showToast('Error deleting bookmark', 'error');
+                }
+            }
+        });
+
+        // Bulk delete
+        deleteSelectedBtn.addEventListener('click', async () => {
+            if (selectedIndexes.size === 0) return;
+            if (!confirm(`Delete ${selectedIndexes.size} selected bookmarks?`)) return;
+
+            try {
+                const response = await fetch(`/api/bulk-delete/${filename}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ indexes: Array.from(selectedIndexes) })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Remove items from DOM
+                    selectedIndexes.forEach(index => {
+                        const item = document.querySelector(`.bookmark-item[data-index="${index}"]`);
+                        if (item) item.remove();
+                    });
+
+                    selectedIndexes.clear();
+                    updateSelectedCount();
+                    updateVisibleCount();
+                    selectAllCheckbox.checked = false;
+
+                    showToast(`Deleted ${result.deleted_count} bookmarks. ${result.remaining} remaining.`);
+                } else {
+                    showToast(result.error, 'error');
+                }
+            } catch (err) {
+                showToast('Error deleting bookmarks', 'error');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Focus search on /
+            if (e.key === '/' && document.activeElement !== searchInput) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+
+            // Escape to clear search
+            if (e.key === 'Escape') {
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input'));
+                searchInput.blur();
+            }
+        });
+    </script>
+</body>
+
+</html>
